@@ -1,0 +1,11 @@
+# Python caches
+__pycache__/
+*.pyc
+
+# Blender autosave backups
+*.blend1
+*.blend2
+
+# Rendered stills and frame sequences (regenerate with basket_shot.py)
+frames/
+preview/
