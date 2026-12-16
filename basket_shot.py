@@ -51,16 +51,19 @@ bg = world.node_tree.nodes["Background"]
 bg.inputs[0].default_value = (0.027, 0.031, 0.035, 1)
 bg.inputs[1].default_value = 1.0
 
-# ------------------------------------------------------------------ court floor: thick floating wood plate
-COURT_HX, COURT_HY, COURT_TH = 7.4, 3.25, 0.95
+# ------------------------------------------------------------------ court floor: thick floating half-court wood plate
+COURT_X0, COURT_X1 = -5.26, 7.4          # half-court plate extent (baseline end at right)
+COURT_HY, COURT_TH = 3.25, 0.95
 COURT_CY = 0.30
+COURT_HX = (COURT_X1 - COURT_X0) / 2
+COURT_CX = (COURT_X0 + COURT_X1) / 2
 COURT_TOP = 0.0
 LINE_Z = 0.005
 
-bpy.ops.mesh.primitive_cube_add(size=1, location=(0, COURT_CY, COURT_TOP - COURT_TH / 2))
+bpy.ops.mesh.primitive_cube_add(size=1, location=(COURT_CX, COURT_CY, COURT_TOP - COURT_TH / 2))
 court = bpy.context.active_object
 court.name = "CourtPlate"
-court.scale = (2 * COURT_HX, 2 * COURT_HY, COURT_TH)
+court.scale = (COURT_X1 - COURT_X0, 2 * COURT_HY, COURT_TH)
 bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
 bev = court.modifiers.new("Bevel", 'BEVEL')
 bev.width = 0.055
@@ -194,23 +197,15 @@ def court_line_ring(name, cx, cy, radius, width, mat=line_mat, seg=64):
                      0.0, 2 * math.pi, mat=mat, seg=seg)
 
 BL_X = 6.62
-LEFT_X = -COURT_HX + 0.36
+LEFT_X = COURT_X0 + 0.36
 SIDE_NEAR = COURT_CY - COURT_HY + 0.27
 SIDE_FAR = COURT_CY + COURT_HY - 0.27
-CENTER_X = -3.6
 
-# boundary lines
+# boundary lines (half court: near, far, baseline, half-court line at left)
 court_strip("LineNear", LEFT_X, SIDE_NEAR, BL_X, SIDE_NEAR, LINE_W)
 court_strip("LineFar", LEFT_X, SIDE_FAR, BL_X, SIDE_FAR, LINE_W)
 court_strip("LineLeft", LEFT_X, SIDE_NEAR, LEFT_X, SIDE_FAR, LINE_W)
 court_strip("LineBaseline", BL_X, SIDE_NEAR, BL_X, SIDE_FAR, LINE_W)
-court_strip("LineCenter", CENTER_X, SIDE_NEAR, CENTER_X, SIDE_FAR, LINE_W)
-court_line_ring("CenterCircle", CENTER_X, COURT_CY, 1.45, LINE_W)
-bpy.ops.mesh.primitive_circle_add(vertices=32, radius=0.23, fill_type='NGON',
-                                  location=(CENTER_X, COURT_CY, 0.004))
-center_dot = bpy.context.active_object
-center_dot.name = "CenterDot"
-center_dot.data.materials.append(accent_mat)
 
 # key / paint area
 KEY_X0 = 0.82
@@ -285,7 +280,8 @@ for v in me.vertices:
     v.co = BLOB_ROT_Z @ Vector(((v.co.x - cx) * s, (v.co.y - cy) * s, (v.co.z - minz) * s))
 me.update()
 BLOB_H = 1.9
-blob.location = (-6.5, 0.0, 0.0)
+BLOB_X, BLOB_Y = -2.7, 0.0          # behind the three-point arc
+blob.location = (BLOB_X, BLOB_Y, 0.0)
 blob_mat = principled("BlobBody", lin((84, 137, 177)), rough=0.5)
 blob.data.materials.append(blob_mat)
 
@@ -299,7 +295,7 @@ def surf_point(origin, direction):
     return loc, nrm
 
 def add_face_sphere(name, d, rad, mat, squash=(1, 1, 1), push=0.02):
-    loc, nrm = surf_point((-6.5, 0, 0.95), d)
+    loc, nrm = surf_point((BLOB_X, BLOB_Y, 0.95), d)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=rad, location=loc + nrm * push)
     ob = bpy.context.active_object
     ob.name = name
@@ -318,7 +314,7 @@ white_mat = principled("White", (0.9, 0.9, 0.95), rough=0.05,
 eyeL = add_face_sphere("EyeL", (1.0, -0.34, 0.42), 0.095, eye_mat, squash=(0.6, 0.78, 1.15))
 eyeR = add_face_sphere("EyeR", (1.0, 0.34, 0.42), 0.095, eye_mat, squash=(0.6, 0.78, 1.15))
 for nm, d in (("EyeLCatch", (1.0, -0.34, 0.42)), ("EyeRCatch", (1.0, 0.34, 0.42))):
-    loc, nrm = surf_point((-6.5, 0, 0.95), d)
+    loc, nrm = surf_point((BLOB_X, BLOB_Y, 0.95), d)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.028, location=loc + nrm * 0.115 + Vector((0.0, -0.02, 0.03)))
     c = bpy.context.active_object
     c.name = nm
@@ -350,7 +346,7 @@ for v in bme.vertices:
 bme.update()
 for p in bme.polygons:
     p.use_smooth = True
-ball.location = (-6.5, 0, 2.2)
+ball.location = (BLOB_X, BLOB_Y, 2.2)
 
 # ------------------------------------------------------------------ hoop (old outdoor hoop, modelled after CGTrader "Old Basketball Hoop Low-poly PBR")
 HX, HY, HZ = 5.0, 0.30, 4.6          # rim centre; hoop faces -X (to the left, toward blob)
@@ -607,8 +603,8 @@ cam_data = bpy.data.cameras.new("Cam")
 cam_data.lens = 36
 cam = bpy.data.objects.new("Cam", cam_data)
 scene.collection.objects.link(cam)
-cam.location = (-0.4, -21.7, 12.92)
-target = Vector((0.0, 0.3, 3.35))
+cam.location = (-0.4, -20.5, 13.0)
+target = Vector((0.4, 0.3, 3.6))
 cam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler()
 scene.camera = cam
 bpy.context.view_layer.update()
@@ -643,9 +639,9 @@ def make_text(name, body, x, y, size=0.78):
 
 H_OFF_X = 0.0
 score5 = make_text("Score5", "5", -1.95, 1.72)
-score6 = make_text("Score6", "6", -1.95, 1.72)
+score8_left = make_text("Score8Left", "8", -1.95, 1.72)   # 5 -> 8: made three-pointer
 score8 = make_text("Score8", "8", 0.85, 1.72)
-score6.scale = (0.001, 0.001, 0.001)
+score8_left.scale = (0.001, 0.001, 0.001)
 
 # ------------------------------------------------------------------ lights
 def sun(name, loc, target, energy, color=(1, 1, 1), angle=0.12):
@@ -698,24 +694,24 @@ blob_keys = [
     (40, 1.00, 1.00, 1.00, 0.00, 0.08),
     (48, 1.00, 1.00, 1.00, 0.00, 0.0),
     (56, 1.00, 1.00, 1.00, 0.00, 0.0),
-    (63, 1.00, 1.00, 1.00, 0.00, 0.0),
-    (64, 1.00, 1.00, 1.00, 0.00, 0.0),
-    (65, 1.00, 1.00, 1.00, 0.00, 0.0),
-    (67, 1.15, 1.15, 0.70, 0.00, 0.0),
-    (70, 0.88, 0.88, 1.25, 0.45, 0.0),
-    (75, 1.00, 1.00, 1.05, 1.50, 0.0),
-    (80, 0.95, 0.95, 1.12, 0.60, 0.0),
-    (82, 1.18, 1.18, 0.68, 0.00, 0.0),
-    (86, 0.94, 0.94, 1.10, 0.55, 0.0),
-    (90, 1.00, 1.00, 1.00, 0.95, 0.0),
-    (94, 1.12, 1.12, 0.78, 0.00, 0.0),
-    (98, 1.00, 1.00, 1.00, 0.00, 0.0),
-    (113, 1.02, 1.02, 0.98, 0.00, 0.0),
+    (59, 1.00, 1.00, 1.00, 0.00, 0.0),
+    (60, 1.00, 1.00, 1.00, 0.00, 0.0),
+    (61, 1.00, 1.00, 1.00, 0.00, 0.0),
+    (63, 1.15, 1.15, 0.70, 0.00, 0.0),
+    (66, 0.88, 0.88, 1.25, 0.45, 0.0),
+    (71, 1.00, 1.00, 1.05, 1.50, 0.0),
+    (76, 0.95, 0.95, 1.12, 0.60, 0.0),
+    (78, 1.18, 1.18, 0.68, 0.00, 0.0),
+    (82, 0.94, 0.94, 1.10, 0.55, 0.0),
+    (86, 1.00, 1.00, 1.00, 0.95, 0.0),
+    (90, 1.12, 1.12, 0.78, 0.00, 0.0),
+    (94, 1.00, 1.00, 1.00, 0.00, 0.0),
+    (109, 1.02, 1.02, 0.98, 0.00, 0.0),
     (120, 1.00, 1.00, 1.00, 0.00, 0.0),
 ]
 blob.rotation_mode = 'XYZ'
 for f, sx, sy, sz, zl, ry in blob_keys:
-    blob.location = (-6.5, 0.0, zl)
+    blob.location = (BLOB_X, BLOB_Y, zl)
     blob.scale = (sx, sy, sz)
     blob.rotation_euler = (0.0, ry, 0.0)
     blob.keyframe_insert("location", frame=f)
@@ -726,10 +722,10 @@ for f, sx, sy, sz, zl, ry in blob_keys:
 # No arm on the blob: the ball floats beside its waist (as if held by an invisible
 # hand at wrist height), bobs gently, and is flicked toward the hoop on frame 20.
 LAUNCH_F = 20
-ARRIVE_F = 64
+ARRIVE_F = 60
 G = 9.8
 FPS = 24.0
-HOVER_X, HOVER_Y, HOVER_Z = -5.35, -0.22, 0.95   # beside blob's right side, waist height
+HOVER_X, HOVER_Y, HOVER_Z = BLOB_X + 1.15, -0.22, 0.95   # beside blob's right side, waist height (three-point range)
 HOVER_BOB = 0.035                                 # gentle float bob amplitude
 HOVER_PERIOD = 24.0
 def hover_z(f):
@@ -793,13 +789,13 @@ for f in range(1, 121):
     ball.keyframe_insert("rotation_euler", frame=f)
 
 # ---- net swish shape key animation
-swish_keys = [(1, 0.0), (63, 0.0), (66, 0.9), (69, 1.0), (72, -0.3), (75, 0.25),
-              (78, -0.1), (81, 0.05), (84, 0.0), (120, 0.0)]
+swish_keys = [(1, 0.0), (59, 0.0), (62, 0.9), (65, 1.0), (68, -0.3), (71, 0.25),
+              (74, -0.1), (77, 0.05), (80, 0.0), (120, 0.0)]
 for f, v in swish_keys:
     swish.value = v
     swish.keyframe_insert("value", frame=f)
 
-# ---- score change 5 -> 6 at ARRIVE_F
+# ---- score change 5 -> 8 (three-pointer) at ARRIVE_F
 def key_scale_hud(ob, frame, s):
     ob.scale = (s, s, s)
     ob.keyframe_insert("scale", frame=frame)
@@ -811,12 +807,12 @@ score5.scale = (0.001, 0.001, 0.001)
 score5.keyframe_insert("scale", frame=ARRIVE_F + 1)
 score5.keyframe_insert("scale", frame=120)
 
-key_scale_hud(score6, 1, 0.001)
-key_scale_hud(score6, ARRIVE_F, 0.001)
-key_scale_hud(score6, ARRIVE_F + 1, 0.15)
-key_scale_hud(score6, ARRIVE_F + 3, 1.30)
-key_scale_hud(score6, ARRIVE_F + 6, 1.0)
-key_scale_hud(score6, 120, 1.0)
+key_scale_hud(score8_left, 1, 0.001)
+key_scale_hud(score8_left, ARRIVE_F, 0.001)
+key_scale_hud(score8_left, ARRIVE_F + 1, 0.15)
+key_scale_hud(score8_left, ARRIVE_F + 3, 1.30)
+key_scale_hud(score8_left, ARRIVE_F + 6, 1.0)
+key_scale_hud(score8_left, 120, 1.0)
 
 # make constant interpolation for hide/show jumps
 for fc in (score5.animation_data.action.fcurves if hasattr(score5.animation_data.action, "fcurves") else []):
@@ -844,11 +840,11 @@ def set_const(ob, f_from, f_to):
     except Exception as e:
         print("set_const skip", e)
 set_const(score5, ARRIVE_F, ARRIVE_F + 1)
-set_const(score6, ARRIVE_F, ARRIVE_F + 1)
+set_const(score8_left, ARRIVE_F, ARRIVE_F + 1)
 
 # ------------------------------------------------------------------ camera framing (lights static)
 # slight camera drift for life: tiny push-in
-cam_keys = [(1, (-0.4, -22.0, 13.05)), (60, (-0.4, -21.7, 12.92)), (120, (-0.4, -21.4, 12.79))]
+cam_keys = [(1, (-0.4, -20.8, 13.13)), (60, (-0.4, -20.5, 13.0)), (120, (-0.4, -20.2, 12.87))]
 for f, loc in cam_keys:
     cam.location = loc
     cam.keyframe_insert("location", frame=f)
@@ -867,7 +863,7 @@ else:
     preview_dir = os.path.join(HERE, "preview")
     os.makedirs(preview_dir, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=blend_path)
-    for f in (1, 18, 24, 34, 47, 64, 70, 90):
+    for f in (1, 18, 24, 34, 47, 60, 66, 90):
         scene.frame_set(f)
         scene.render.filepath = os.path.join(preview_dir, f"p{f:03d}.png")
         bpy.ops.render.render(write_still=True)
