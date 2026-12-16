@@ -245,15 +245,17 @@ def add_ball(x, y, z, r):
     el.co = (x, y, z)
     el.radius = r / 0.574
     el.stiffness = 2.0
-# Pear profile: a broad low bulb with a narrower domed top. Sits lower and
-# tapers faster than the old egg, so the widest point is ~2/3 down.
-add_ball(0, 0, 0.0, 2.30)
-add_ball(0, 0, 0.0, 1.92)
-add_ball(0, 0, 1.75, 1.52)
-add_ball(0, 0, 2.9, 1.65)
-add_ball(0, -0.05, 3.6, 1.30)
-add_ball(0, -0.10, 4.65, 1.20)
-add_ball(0, -0.15, 4.55, 0.60)
+# Pear profile: a broad low bulb with a narrower, softly domed top. The
+# crown ball is kept nearly as wide as the neck ball below it and sits close
+# to it, so the apex rolls over in a round cap instead of coming to a point
+# (the old small 0.60 ball at 4.55 sharpened the top). Widest point ~2/3 down.
+add_ball(0, 0, 0.0, 2.40)
+add_ball(0, 0, 0.0, 2.00)
+add_ball(0, 0, 1.75, 1.60)
+add_ball(0, 0, 2.9, 1.70)
+add_ball(0, -0.05, 3.6, 1.38)
+add_ball(0, -0.10, 4.5, 1.32)
+add_ball(0, -0.12, 4.75, 0.95)
 mbobj = bpy.data.objects.new("BlobMB", mb)
 scene.collection.objects.link(mbobj)
 bpy.context.view_layer.objects.active = mbobj
@@ -309,7 +311,6 @@ def add_face_sphere(name, d, rad, mat, squash=(1, 1, 1), push=0.02):
     ob.matrix_parent_inverse = blob.matrix_world.inverted()
     return ob
 
-mouth_mat = principled("Mouth", (0.010, 0.008, 0.012), rough=0.4)
 white_mat = principled("White", (0.9, 0.9, 0.95), rough=0.05,
                        emit=(0.95, 0.97, 1.0), emit_strength=2.5)
 # Eyes: small flat matte dots flush with the surface, like the Primer blob in
@@ -350,7 +351,6 @@ EYE_R = 0.051
 EYE_HALF = 0.010
 eyeL = add_face_dot("EyeL", (BLOB_X, -EYE_Y, EYE_Z), (1.0, 0.0, 0.0), EYE_R, EYE_HALF, eye_mat)
 eyeR = add_face_dot("EyeR", (BLOB_X, EYE_Y, EYE_Z), (1.0, 0.0, 0.0), EYE_R, EYE_HALF, eye_mat)
-mouth = add_face_sphere("Mouth", (1.0, 0.0, 0.10), 0.10, mouth_mat, squash=(0.5, 1.25, 0.65), push=0.005)
 
 # ------------------------------------------------------------------ basketball (Blendkit "Basketball" by Kin Chen, CC0)
 BALL_R = 0.32
