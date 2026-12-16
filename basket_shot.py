@@ -72,26 +72,26 @@ nt = fm.node_tree
 bsdf = nt.nodes["Principled BSDF"]
 tc = nt.nodes.new("ShaderNodeTexCoord")
 mp = nt.nodes.new("ShaderNodeMapping")
-mp.inputs["Rotation"].default_value = (0, 0, math.radians(90))
-mp.inputs["Scale"].default_value = (1.0, 1.15, 1.0)   # smaller panels than before
+mp.inputs["Rotation"].default_value = (0, 0, 0)
+mp.inputs["Scale"].default_value = (1.0, 1.0, 1.0)   # narrow strips running along the court
 nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
 brick = nt.nodes.new("ShaderNodeTexBrick")
 brick.offset = 0.5
-brick.inputs["Color1"].default_value = (*lin((112, 93, 66)), 1)
-brick.inputs["Color2"].default_value = (*lin((92, 75, 52)), 1)
-brick.inputs["Mortar"].default_value = (*lin((32, 24, 16)), 1)
+brick.inputs["Color1"].default_value = (*lin((116, 97, 69)), 1)
+brick.inputs["Color2"].default_value = (*lin((96, 78, 54)), 1)
+brick.inputs["Mortar"].default_value = (*lin((48, 36, 24)), 1)
 brick.inputs["Scale"].default_value = 1.0
-brick.inputs["Mortar Size"].default_value = 0.022
-brick.inputs["Mortar Smooth"].default_value = 0.3
-brick.inputs["Brick Width"].default_value = 3.2
-brick.inputs["Row Height"].default_value = 1.0
+brick.inputs["Mortar Size"].default_value = 0.0035
+brick.inputs["Mortar Smooth"].default_value = 0.35
+brick.inputs["Brick Width"].default_value = 1.05
+brick.inputs["Row Height"].default_value = 0.115
 nt.links.new(mp.outputs["Vector"], brick.inputs["Vector"])
 # fine wood grain, stretched along the planks
 gmp = nt.nodes.new("ShaderNodeMapping")
-gmp.inputs["Scale"].default_value = (1.9, 0.20, 1.0)
+gmp.inputs["Scale"].default_value = (0.35, 2.5, 1.0)
 nt.links.new(tc.outputs["Object"], gmp.inputs["Vector"])
 noise = nt.nodes.new("ShaderNodeTexNoise")
-noise.inputs["Scale"].default_value = 8.0
+noise.inputs["Scale"].default_value = 4.0
 noise.inputs["Detail"].default_value = 5.0
 noise.inputs["Roughness"].default_value = 0.58
 nt.links.new(gmp.outputs["Vector"], noise.inputs["Vector"])
