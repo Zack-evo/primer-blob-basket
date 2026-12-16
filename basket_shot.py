@@ -309,20 +309,42 @@ def add_face_sphere(name, d, rad, mat, squash=(1, 1, 1), push=0.02):
     ob.matrix_parent_inverse = blob.matrix_world.inverted()
     return ob
 
-eye_mat = principled("Eye", (0.010, 0.010, 0.012), rough=0.15)
 mouth_mat = principled("Mouth", (0.010, 0.008, 0.012), rough=0.4)
 white_mat = principled("White", (0.9, 0.9, 0.95), rough=0.05,
                        emit=(0.95, 0.97, 1.0), emit_strength=2.5)
-eyeL = add_face_sphere("EyeL", (1.0, -0.34, 0.42), 0.095, eye_mat, squash=(0.6, 0.78, 1.15))
-eyeR = add_face_sphere("EyeR", (1.0, 0.34, 0.42), 0.095, eye_mat, squash=(0.6, 0.78, 1.15))
-for nm, d in (("EyeLCatch", (1.0, -0.34, 0.42)), ("EyeRCatch", (1.0, 0.34, 0.42))):
+# Eyes: small flat matte dots flush with the surface, like the Primer blob in
+# the "Why do things exist?" video. In the reference the eyes are ~0.13 of the
+# body width at eye level, circular, spaced ~0.45 of that width apart, and
+# read as painted dots: no thinning, no gloss highlight, no bead sticking out.
+# So each eye is a thin lens aligned to the surface normal (flattened along it)
+# and sunk in so only a shallow cap is proud of the skin. No catch-light
+# spheres — a highlight is exactly what made the old eyes look wet and bulgy.
+def add_face_dot(name, d, rad, half_thick, mat, proud=0.006):
     loc, nrm = surf_point((BLOB_X, BLOB_Y, 0.95), d)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.028, location=loc + nrm * 0.115 + Vector((0.0, -0.02, 0.03)))
-    c = bpy.context.active_object
-    c.name = nm
-    c.data.materials.append(white_mat)
-    c.parent = blob
-    c.matrix_parent_inverse = blob.matrix_world.inverted()
+    nrm = nrm.normalized()
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=rad, location=loc)
+    ob = bpy.context.active_object
+    ob.name = name
+    # Local X is the normal axis. Thin that axis, then orient it to the normal.
+    ob.scale = (half_thick / rad, 1.0, 1.0)
+    ob.rotation_mode = 'QUATERNION'
+    ob.rotation_quaternion = Vector((1.0, 0.0, 0.0)).rotation_difference(nrm)
+    # Sink the centre so only a shallow cap clears the skin: a painted dot,
+    # not a bead. The rim is buried, which hides any shadow ring.
+    ob.location = loc + nrm * (proud - half_thick)
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    ob.data.materials.append(mat)
+    ob.parent = blob
+    ob.matrix_parent_inverse = blob.matrix_world.inverted()
+    return ob
+
+eye_mat = principled("Eye", (0.003, 0.003, 0.004), rough=1.0)
+EYE_R = 0.060
+EYE_HALF = 0.010
+EYE_DIR = 0.50
+eyeL = add_face_dot("EyeL", (1.0, -EYE_DIR, 0.42), EYE_R, EYE_HALF, eye_mat)
+eyeR = add_face_dot("EyeR", (1.0, EYE_DIR, 0.42), EYE_R, EYE_HALF, eye_mat)
 mouth = add_face_sphere("Mouth", (1.0, 0.0, 0.10), 0.10, mouth_mat, squash=(0.5, 1.25, 0.65), push=0.005)
 
 # ------------------------------------------------------------------ basketball (Blendkit "Basketball" by Kin Chen, CC0)
