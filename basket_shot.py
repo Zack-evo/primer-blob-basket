@@ -319,8 +319,8 @@ white_mat = principled("White", (0.9, 0.9, 0.95), rough=0.05,
 # So each eye is a thin lens aligned to the surface normal (flattened along it)
 # and sunk in so only a shallow cap is proud of the skin. No catch-light
 # spheres — a highlight is exactly what made the old eyes look wet and bulgy.
-def add_face_dot(name, d, rad, half_thick, mat, proud=0.006):
-    loc, nrm = surf_point((BLOB_X, BLOB_Y, 0.95), d)
+def add_face_dot(name, origin, d, rad, half_thick, mat, proud=0.006):
+    loc, nrm = surf_point(origin, d)
     nrm = nrm.normalized()
     bpy.ops.mesh.primitive_uv_sphere_add(radius=rad, location=loc)
     ob = bpy.context.active_object
@@ -340,11 +340,16 @@ def add_face_dot(name, d, rad, half_thick, mat, proud=0.006):
     return ob
 
 eye_mat = principled("Eye", (0.003, 0.003, 0.004), rough=1.0)
-EYE_R = 0.060
+# Vertical placement from the pear reference: eye centres sit ~16% of the body
+# height below the top (old placement was ~42% down, mid-body), and the pair is
+# spaced ~0.49 of the body width at that height apart, with dots ~0.15 of that
+# width across.
+EYE_Z = BLOB_H * (1.0 - 0.162)      # ~1.59
+EYE_Y = 0.170
+EYE_R = 0.051
 EYE_HALF = 0.010
-EYE_DIR = 0.50
-eyeL = add_face_dot("EyeL", (1.0, -EYE_DIR, 0.42), EYE_R, EYE_HALF, eye_mat)
-eyeR = add_face_dot("EyeR", (1.0, EYE_DIR, 0.42), EYE_R, EYE_HALF, eye_mat)
+eyeL = add_face_dot("EyeL", (BLOB_X, -EYE_Y, EYE_Z), (1.0, 0.0, 0.0), EYE_R, EYE_HALF, eye_mat)
+eyeR = add_face_dot("EyeR", (BLOB_X, EYE_Y, EYE_Z), (1.0, 0.0, 0.0), EYE_R, EYE_HALF, eye_mat)
 mouth = add_face_sphere("Mouth", (1.0, 0.0, 0.10), 0.10, mouth_mat, squash=(0.5, 1.25, 0.65), push=0.005)
 
 # ------------------------------------------------------------------ basketball (Blendkit "Basketball" by Kin Chen, CC0)
