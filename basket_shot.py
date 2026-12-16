@@ -245,12 +245,14 @@ def add_ball(x, y, z, r):
     el.co = (x, y, z)
     el.radius = r / 0.574
     el.stiffness = 2.0
-add_ball(0, 0, 0.0, 2.05)
-add_ball(0, 0, 1.0, 2.00)
-add_ball(0, 0, 2.0, 1.85)
+# Pear profile: a broad low bulb with a narrower domed top. Sits lower and
+# tapers faster than the old egg, so the widest point is ~2/3 down.
+add_ball(0, 0, 0.0, 2.30)
+add_ball(0, 0, 0.0, 1.92)
+add_ball(0, 0, 1.75, 1.52)
 add_ball(0, 0, 2.9, 1.65)
 add_ball(0, -0.05, 3.6, 1.30)
-add_ball(0, -0.10, 4.15, 0.95)
+add_ball(0, -0.10, 4.65, 1.20)
 add_ball(0, -0.15, 4.55, 0.60)
 mbobj = bpy.data.objects.new("BlobMB", mb)
 scene.collection.objects.link(mbobj)
