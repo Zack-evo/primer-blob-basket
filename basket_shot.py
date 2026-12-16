@@ -639,9 +639,9 @@ def make_text(name, body, x, y, size=0.78):
 
 H_OFF_X = 0.0
 score5 = make_text("Score5", "5", -1.95, 1.72)
-score8_left = make_text("Score8Left", "8", -1.95, 1.72)   # 5 -> 8: made three-pointer
+score6 = make_text("Score6", "6", -1.95, 1.72)   # 5 -> 6 at the swish
 score8 = make_text("Score8", "8", 0.85, 1.72)
-score8_left.scale = (0.001, 0.001, 0.001)
+score6.scale = (0.001, 0.001, 0.001)
 
 # ------------------------------------------------------------------ lights
 def sun(name, loc, target, energy, color=(1, 1, 1), angle=0.12):
@@ -795,7 +795,7 @@ for f, v in swish_keys:
     swish.value = v
     swish.keyframe_insert("value", frame=f)
 
-# ---- score change 5 -> 8 (three-pointer) at ARRIVE_F
+# ---- score change 5 -> 6 at ARRIVE_F
 def key_scale_hud(ob, frame, s):
     ob.scale = (s, s, s)
     ob.keyframe_insert("scale", frame=frame)
@@ -807,12 +807,12 @@ score5.scale = (0.001, 0.001, 0.001)
 score5.keyframe_insert("scale", frame=ARRIVE_F + 1)
 score5.keyframe_insert("scale", frame=120)
 
-key_scale_hud(score8_left, 1, 0.001)
-key_scale_hud(score8_left, ARRIVE_F, 0.001)
-key_scale_hud(score8_left, ARRIVE_F + 1, 0.15)
-key_scale_hud(score8_left, ARRIVE_F + 3, 1.30)
-key_scale_hud(score8_left, ARRIVE_F + 6, 1.0)
-key_scale_hud(score8_left, 120, 1.0)
+key_scale_hud(score6, 1, 0.001)
+key_scale_hud(score6, ARRIVE_F, 0.001)
+key_scale_hud(score6, ARRIVE_F + 1, 0.15)
+key_scale_hud(score6, ARRIVE_F + 3, 1.30)
+key_scale_hud(score6, ARRIVE_F + 6, 1.0)
+key_scale_hud(score6, 120, 1.0)
 
 # make constant interpolation for hide/show jumps
 for fc in (score5.animation_data.action.fcurves if hasattr(score5.animation_data.action, "fcurves") else []):
@@ -840,7 +840,7 @@ def set_const(ob, f_from, f_to):
     except Exception as e:
         print("set_const skip", e)
 set_const(score5, ARRIVE_F, ARRIVE_F + 1)
-set_const(score8_left, ARRIVE_F, ARRIVE_F + 1)
+set_const(score6, ARRIVE_F, ARRIVE_F + 1)
 
 # ------------------------------------------------------------------ camera framing (lights static)
 # slight camera drift for life: tiny push-in
